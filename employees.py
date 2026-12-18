@@ -25,7 +25,7 @@ while(start):
 
     elif choice=="2":
         if len(employees)==0:
-            print("No employees found.")
+            print("\nNo employees found.")
         else:
             for k,v in employees.items():
                 print(f"Employee ID: {k}, Name: {v['Name']}, Salary: {v['Salary']}")
@@ -53,7 +53,7 @@ while(start):
             print("1. Name")
             print("2. Salary")
             print("3. Both Name and Salary")
-            new_choice=input("Enter your choice (1, 2, or 3): ")
+            new_choice=input("\nEnter your choice (1, 2, or 3): ")
             if new_choice=="1":
                 new_name=input("Enter new name: ")
                 employees[emp_id]["Name"]=new_name
@@ -72,24 +72,25 @@ while(start):
                 employees[emp_id]["Name"]=new_name
                 employees[emp_id]["Salary"]=new_salary
             else:
-                print("Invalid choice.")
+                print("\nInvalid choice.")
 
         else:
-            print("Employee not found.")
-            continue
+            print("\nEmployee not found.")
+
     elif choice=="5":
         emp_id=input("Enter employee ID to delete: ")
         if emp_id not in employees:
-            print("Employee not found.")
+            print("\nEmployee not found.")
         else:
             print(f"Are you sure you want to delete employee with ID {emp_id}? (Yes/No): ")
             if input().lower() == "yes":
                 del employees[emp_id]
                 print(f"Employee with ID {emp_id} has been deleted.")
             else:
-                print("Employee not deleted.")
+                print("\nEmployee not deleted.")
+
     elif choice=="6":
         start=False
-        print("\nExiting the program.")
+        print("\nExited the program.")
     else:
         print("\nInvalid choice. Please try again.")
