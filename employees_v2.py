@@ -56,14 +56,13 @@ while(start):
             continue
         emp_name=input("Enter Employee Name: ")
         
-        
         try:
             emp_salary=float(input("Enter Employee Salary: "))
             emp_phone=input("Enter Employee Phone Number: ")
             emp_email=input("Enter Employee E-Mail: ")
-            
-            empl=Employee(emp_id, emp_name, emp_salary, emp_phone, emp_email)
+
             email_taken(emp_email)
+            empl=Employee(emp_id, emp_name, emp_salary, emp_phone, emp_email)
             employees[emp_id]=empl
 
             print("\nEmployee added successfully.")
