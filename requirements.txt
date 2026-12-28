@@ -5,3 +5,5 @@ mysql-connector-python
 python-dotenv
 pytest
 httpx
+pyjwt # pyjwt creates and checks tokens.
+pwdlib[argon2] # pwdlib hashes passwords. A hash is a one-way scramble: you can check a password against it, but you can't get the password back.
