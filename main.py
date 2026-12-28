@@ -1,3 +1,5 @@
+# uvicorn main:app --reload --host 192.168.1.244 --port 8000
+
 # It does feel like doing the same work three times, but the assignment is built that way on purpose. Each day you meet the same problem in a new tool.
 
 # What gets thrown away
@@ -21,9 +23,16 @@ from typing import Literal
 from datetime import date
 import mysql.connector
 from database import get_connection
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI() # creates application
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://192.168.1.244:8000", "http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class Empl(BaseModel): # pydantic model, it describes what json is allowed in. If someone sends bad 
                       # data, FastAPI rejects it automatically with a 422 error. This replaces much of what Employee.__init__ did by hand.
