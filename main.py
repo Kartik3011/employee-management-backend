@@ -1,6 +1,6 @@
 
 from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel, Field, field_validator # field validator lets you add custom rules (like "must be 6 digits" or "must look like an email") beyond just the basic type (str, int, float)
+from pydantic import BaseModel, Field, field_validator, model_validator # field validator lets you add custom rules (like "must be 6 digits" or "must look like an email") beyond just the basic type (str, int, float)
 import re
 from typing import Literal
 from datetime import date
@@ -12,16 +12,18 @@ app = FastAPI() # creates application
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://192.168.1.244:8000", "http://localhost:5173", "http://160.187.81.167:8082"],
+    allow_origins=["http://192.168.1.244:8000", "http://localhost:5173", "http://160.187.81.167:8082","http://www.aryanraj.co.in","https://www.aryanraj.co.in"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
+
 class Empl(BaseModel): # pydantic model, it describes what json is allowed in. If someone sends bad 
                       # data, FastAPI rejects it automatically with a 422 error. This replaces much of what Employee.__init__ did by hand.
-    employee_code: str
-    first_name: str
-    last_name:str 
+    employee_code: str = Field(max_length=20)
+    first_name: str = Field(max_length=100)
+    last_name:str = Field(max_length=100) 
     email:str
     phone: str
     date_of_birth: date
@@ -43,10 +45,9 @@ class Empl(BaseModel): # pydantic model, it describes what json is allowed in. I
 
     @field_validator("email")
     @classmethod 
-    
     def validate_email(cls,value):
         value=value.lower()
-        if not re.fullmatch(r"[^@]+@[^@]+\.[^@]+", value):  # Basic email validation pattern
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):  # Basic email validation pattern
             raise ValueError("Invalid email address. Please enter a valid email.")
         return value
 
@@ -59,6 +60,44 @@ class Empl(BaseModel): # pydantic model, it describes what json is allowed in. I
                 raise ValueError("Field cannot be empty.")
         return value
 
+    @field_validator("gender", "address", mode="before")
+    @classmethod
+    def clean_optional_text(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+            return value or None  # turns "   " into None instead of saving blanks
+        return value
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def check_born_on(cls, value):
+        today = date.today()
+        if value > today:
+            raise ValueError("Date of birth cannot be in the future")
+        age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
+        if age < 16:
+            raise ValueError("Must be at least 16 years old")
+        if age > 100:
+            raise ValueError("Date of birth is not realistic")
+        return value
+
+# A rule that uses two fields can't live in a field_validator. Use a model_validator, which runs after all fields are checked.
+# from pydantic import model_validator
+
+# class LoanIn(BaseModel):
+#     borrowed_on: date
+#     due_on: date
+
+#     @model_validator(mode="after")
+#     def check_dates(self):
+#         if self.due_on <= self.borrowed_on:
+#             raise ValueError("Due date must be after borrowed date")
+#         return self
+    @model_validator(mode="after")
+    def check_joining_date(self):
+        if self.date_of_joining <= self.date_of_birth:
+            raise ValueError("Date of joining cannot be before or on date of birth")
+        return self
 
 
 @app.post("/employees", status_code=201)
